@@ -55,7 +55,11 @@ export async function getNdk(version: string, options: Options) {
     if (options.localCache) {
       core.info("Adding to the local cache...")
       await mkdir(cacheDir, { recursive: true })
-      await cp(installPath, cacheDir, { recursive: true })
+      // Keep relative links valid when restored without the runner's tool cache.
+      await cp(installPath, cacheDir, {
+        recursive: true,
+        verbatimSymlinks: true,
+      })
       await cache.saveCache([cacheDir], cacheKey)
       installPath = cacheDir
     }
@@ -187,7 +191,7 @@ function getArchString(version: string) {
 
 function getCacheKey(version: string) {
   const platform = getPlatormString()
-  return `setup-ndk-${version}${platform}`
+  return `setup-ndk-v2-${version}${platform}`
 }
 
 function getDownloadUrl(version: string) {

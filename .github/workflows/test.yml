@@ -44,8 +44,15 @@ jobs:
           link-to-sdk: true
 
       - run: ndk-build --version
+      - name: Check that cached Clang resolves inside the NDK
+        if: runner.os == 'Linux' && matrix.local-cache
+        env:
+          NDK: ${{ steps.install-ndk.outputs.ndk-path }}
+        run: |
+          bin="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          [[ "$(realpath -e "$bin/clang")" == "$NDK/"* ]]
+          "$bin/aarch64-linux-android26-clang" --version
       - run: ${{ steps.install-ndk.outputs.ndk-path }}/ndk-build --version
-
       - run: $ANDROID_HOME/ndk/${{ steps.install-ndk.outputs.ndk-full-version }}/ndk-build --version
         if: matrix.os != 'windows-latest'
       - run: "& $Env:ANDROID_HOME/ndk/${{ steps.install-ndk.outputs.ndk-full-version }}/ndk-build --version"

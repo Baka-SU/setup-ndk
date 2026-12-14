@@ -38655,7 +38655,11 @@ async function getNdk(version, options) {
         if (options.localCache) {
             _actions_core__WEBPACK_IMPORTED_MODULE_5__/* .info */ .pq("Adding to the local cache...");
             await (0,node_fs_promises__WEBPACK_IMPORTED_MODULE_0__.mkdir)(cacheDir, { recursive: true });
-            await (0,node_fs_promises__WEBPACK_IMPORTED_MODULE_0__.cp)(installPath, cacheDir, { recursive: true });
+            // Keep relative links valid when restored without the runner's tool cache.
+            await (0,node_fs_promises__WEBPACK_IMPORTED_MODULE_0__.cp)(installPath, cacheDir, {
+                recursive: true,
+                verbatimSymlinks: true,
+            });
             await _actions_cache__WEBPACK_IMPORTED_MODULE_4__/* .saveCache */ .Io([cacheDir], cacheKey);
             installPath = cacheDir;
         }
@@ -38764,7 +38768,7 @@ function getArchString(version) {
 }
 function getCacheKey(version) {
     const platform = getPlatormString();
-    return `setup-ndk-${version}${platform}`;
+    return `setup-ndk-v2-${version}${platform}`;
 }
 function getDownloadUrl(version) {
     const platform = getPlatormString();
